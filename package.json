@@ -1,4 +1,8 @@
 {
+  "scripts": {
+    "dev": "parcel index.html",
+    "build": "parcel build index.html"
+  },
   "dependencies": {
     "@parcel/config-default": "^2.4.0",
     "canvas-sketch-util": "^1.10.0",
@@ -8,6 +12,7 @@
     "three": "^0.138.3"
   },
   "devDependencies": {
-    "@parcel/transformer-glsl": "^2.4.0"
+    "@parcel/transformer-glsl": "^2.16.0",
+    "parcel": "^2.16.0"
   }
 }

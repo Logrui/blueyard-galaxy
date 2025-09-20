@@ -152,21 +152,22 @@ export default class Sketch {
   addObjects() {
     let that = this;
 
+    // Create a single stationary planet at the origin, but keep the
+    // shader uniform array compatible. Only the first entry is at (0,0,0),
+    // others are placed far away to avoid shader interference.
     this.planets = [];
-    this.planetsMeshes = []
-    for (let i = 0; i < 8; i++) {
-      let x = 100*Math.sin(Math.PI*2*i/8);
-      let y = 100*Math.cos(Math.PI*2*i/8);
-      let z = 0;
-      this.planets.push(new THREE.Vector3(x,z,y));
-      let planet = new THREE.Mesh(
-        new THREE.SphereBufferGeometry(11,32,32),
-        new THREE.MeshBasicMaterial({color: 0x000000})
-      )
-      planet.position.set(x,z,y);
-      this.planetsMeshes.push(planet)
-      this.scene.add(planet)
+    this.planets.push(new THREE.Vector3(0, 0, 0)); // Active planet at center
+    for (let i = 1; i < 8; i++) {
+      this.planets.push(new THREE.Vector3(10000, 10000, 10000)); // Far away
     }
+    this.planetsMeshes = [];
+    const singlePlanet = new THREE.Mesh(
+      new THREE.SphereBufferGeometry(11, 32, 32),
+      new THREE.MeshBasicMaterial({ color: 0x000000 })
+    );
+    singlePlanet.position.set(0, 0, 0);
+    this.planetsMeshes.push(singlePlanet);
+    this.scene.add(singlePlanet);
 
     
 
@@ -392,12 +393,14 @@ export default class Sketch {
 
 
 
-    for (let i = 0; i < 8; i++) {
-      let x = 100*Math.sin(Math.PI*2*i/8 + this.time/10);
-      let y = 100*Math.cos(Math.PI*2*i/8 + this.time/10);
-      let z = 0;
-      this.planets[i] = new THREE.Vector3(x,z,y);
-      this.planetsMeshes[i].position.set(x,z,y);
+    // Keep a single stationary planet at the origin; no orbital updates.
+    if (this.planetsMeshes[0]) {
+      this.planetsMeshes[0].position.set(0, 0, 0);
+    }
+    // Keep first planet at center, others far away to avoid shader interference
+    this.planets[0].set(0, 0, 0);
+    for (let i = 1; i < this.planets.length; i++) {
+      this.planets[i].set(10000, 10000, 10000);
     }
   }
 }
