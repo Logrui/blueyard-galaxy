@@ -68,9 +68,142 @@ export default class Sketch {
     this.setupResize();
     this.settings();
     this.raycasterEvent();
+    this.initLoading();
 
-    
   }
+
+  initLoading() {
+    // UI Elements
+    this.loadingScreen = document.getElementById('loading-screen');
+    this.loadingText = document.getElementById('loading-text');
+    this.loadingRing = document.getElementById('loading-ring');
+    this.beginBtn = document.getElementById('begin-btn');
+    this.audioPrompt = document.getElementById('audio-prompt');
+    this.audioChoice = document.getElementById('audio-choice');
+    this.continueBtn = document.getElementById('continue-no-audio');
+    this.mainMenu = document.getElementById('main-menu');
+
+    // Phase 1: Loading
+    let loadProgress = 0;
+    
+    // Simulate loading
+    let interval = setInterval(() => {
+        loadProgress += Math.floor(Math.random() * 5) + 1;
+        if (loadProgress > 100) loadProgress = 100;
+
+        this.loadingText.innerText = loadProgress + '%';
+
+        if (loadProgress === 100) {
+            clearInterval(interval);
+            setTimeout(() => {
+                this.phaseTwo();
+            }, 500);
+        }
+    }, 50); // Fast loading
+  }
+
+  phaseTwo() {
+      // Phase 2: Completion
+      this.loadingText.style.display = 'none';
+      this.beginBtn.style.display = 'block';
+      this.loadingRing.classList.add('active');
+
+      this.audioPrompt.style.display = 'none';
+      this.audioChoice.style.display = 'flex';
+
+      this.beginBtn.addEventListener('click', () => this.phaseThree(true));
+      this.continueBtn.addEventListener('click', () => this.phaseThree(false));
+  }
+
+  phaseThree(withAudio) {
+      // Phase 3: Transition
+      this.loadingScreen.style.opacity = '0';
+
+      // Allow interaction with canvas after loading screen is gone
+      setTimeout(() => {
+          this.loadingScreen.style.display = 'none';
+          this.initMenu();
+          this.updateMenuPositions(); // Position immediately
+
+          // Trigger visual transition
+          // Animate this.settings.progress from 0 to 1
+          gsap.to(this.settings, {
+              progress: 1,
+              duration: 3,
+              ease: "power2.inOut",
+              onUpdate: () => {
+                // Update GUI if needed, though not strictly required if only internal
+                if(this.gui) this.gui.controllers.forEach(c => c.updateDisplay());
+              }
+          });
+
+      }, 2000);
+
+      // Handle audio if needed (placeholder)
+      if (withAudio) {
+          console.log("Audio enabled");
+          // Play audio here
+      }
+  }
+
+  initMenu() {
+      this.mainMenu.style.display = 'block';
+      this.menuItemsElements = [];
+
+      const items = [
+          "SCENIUS",
+          "WEB3",
+          "PROGRAMMABLE BIOLOGY",
+          "ABOUT BLUEYARD",
+          "BREAKTHROUGH COMPUTATION & ENGINEERING",
+          "ACCESS KNOWLEDGE & UPDATES",
+          "LIBERATED DATA",
+          "BY",
+          "BY"
+      ];
+
+      items.forEach((text, index) => {
+          const el = document.createElement('div');
+          el.classList.add('menu-item');
+
+          const span = document.createElement('span');
+          span.innerText = text;
+          el.appendChild(span);
+
+          // Add icon (placeholder)
+          // const icon = document.createElement('div');
+          // icon.classList.add('menu-icon');
+          // el.prepend(icon);
+
+          this.mainMenu.appendChild(el);
+          this.menuItemsElements.push(el);
+
+          // Fade in
+          setTimeout(() => {
+              el.style.opacity = '1';
+          }, index * 100 + 500);
+      });
+  }
+
+  updateMenuPositions() {
+      if (!this.menuItemsElements || this.menuItemsElements.length === 0) return;
+
+      const radius = Math.min(this.width, this.height) * 0.35; // Responsive radius
+      const centerX = this.width / 2;
+      const centerY = this.height / 2;
+      const totalItems = this.menuItemsElements.length;
+
+      this.menuItemsElements.forEach((el, index) => {
+          const angle = (index / totalItems) * Math.PI * 2 - Math.PI / 2; // Start from top
+          const x = centerX + Math.cos(angle) * radius;
+          const y = centerY + Math.sin(angle) * radius;
+
+          // Center the element on coordinates
+          el.style.left = (x - el.offsetWidth / 2) + 'px';
+          el.style.top = (y - el.offsetHeight / 2) + 'px';
+      });
+  }
+
 
   raycasterEvent(){
 
@@ -103,7 +236,7 @@ export default class Sketch {
 
       const intersects = this.raycaster.intersectObjects( [testmesh] );
 
-      console.log(intersects[0]);
+      // console.log(intersects[0]);
       if(intersects[0]){
         let p = intersects[0].point;
         this.material.uniforms.interaction.value.x = p.x;
@@ -142,8 +275,9 @@ export default class Sketch {
     this.height = this.container.offsetHeight;
     this.renderer.setSize(this.width, this.height);
     this.camera.aspect = this.width / this.height;
+    this.camera.updateProjectionMatrix();
     
-
+    this.updateMenuPositions(); // Update menu positions on resize
 
   }
 
